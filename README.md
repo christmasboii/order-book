@@ -14,17 +14,16 @@ ThreadSanitizer in CI.
 
 ## Results
 
-Synthetic flow of 2M operations (≈30% cancels, ≈10% of orders cross the
-spread), single core, `-O3`:
+Synthetic flow (≈30% cancels, ≈10% of orders cross the spread), `-O3`,
+measured by the CI job on a GitHub-hosted Linux runner (1M operations):
 
 | | |
 |---|---|
-| Book-only median latency per operation | ~200 ns (p99 ≈ 1.3 µs) |
-| Book-only throughput | ~2.3 M ops/s, including the cost of timing every op |
-| End-to-end through both SPSC queues | ~1.6 M orders/s |
+| Median latency per book operation | **60 ns** (p90 210 ns, p99 590 ns, p99.9 1.3 µs) |
+| Book-only throughput | **8.1 M ops/s**, including the cost of timing every op |
+| End-to-end through both SPSC queues and the matching thread | **5.3 M orders/s** |
 
-(Measured on a Windows laptop where the clock ticks in 100 ns steps; the
-Linux CI job prints finer numbers on every push.)
+Every push re-runs the benchmark; see the "Benchmark" step in the Actions tab.
 
 ## Features
 
