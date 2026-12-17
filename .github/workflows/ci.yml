@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build -j
+      - name: Unit + randomized tests
+        run: ctest --test-dir build --output-on-failure
+      - name: Benchmark
+        run: ./build/lob_bench 1000000
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sanitizer: [address, undefined, thread]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with ${{ matrix.sanitizer }} sanitizer
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DLOB_SANITIZE=${{ matrix.sanitizer }}
+          cmake --build build -j --target lob_tests
+      - name: Run tests
+        run: ./build/lob_tests
